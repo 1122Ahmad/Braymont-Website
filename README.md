@@ -110,18 +110,3 @@ python manage.py runserver
 - CORS and allowed hosts must be configured for your production domains.
 
 ---
-
-## Upwork / Client Pitch Snippet
-
-Use this directly in your portfolio listing:
-
-> Built a high-end corporate website for an investment brand with a conversion-first UX, responsive design, animated storytelling sections, and a full quote-request pipeline (React + Django). Implemented clear CTAs, mobile-friendly navigation, and backend-powered inquiry handling for lead capture and business follow-up.
-
----
-
-## Next Enhancements (for even stronger client value)
-
-- Add analytics (GA4 / Plausible) with funnel tracking.
-- Add CMS-backed content editing for non-technical teams.
-- Add automated email templates and CRM integration (HubSpot/Zoho).
-- Add SEO schema, OG metadata, and performance audits.
