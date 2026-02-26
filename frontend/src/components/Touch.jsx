@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
 const Touch = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -10,7 +13,7 @@ const Touch = () => {
     message: "",
   });
 
-  const [status, setStatus] = useState(""); // for success/error messages
+  const [status, setStatus] = useState({ type: "idle", message: "" });
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -22,10 +25,10 @@ const Touch = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setStatus("Sending...");
+    setStatus({ type: "loading", message: "Sending your message..." });
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/contact/request/", {
+      const response = await fetch(`${API_BASE_URL}/api/contact/request/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -40,7 +43,10 @@ const Touch = () => {
       const data = await response.json();
 
       if (response.ok) {
-        setStatus("✅ Quote request sent successfully!");
+        setStatus({
+          type: "success",
+          message: "Thanks! Your request was sent successfully.",
+        });
         setFormData({
           name: "",
           email: "",
@@ -49,11 +55,18 @@ const Touch = () => {
           message: "",
         });
       } else {
-        setStatus(`❌ Failed: ${data.error || "Please try again."}`);
+        setStatus({
+          type: "error",
+          message: data.error || "Unable to submit your request. Please try again.",
+        });
       }
     } catch (error) {
       console.error(error);
-      setStatus("❌ Failed to send request. Check your connection or backend.");
+      setStatus({
+        type: "error",
+        message:
+          "Connection issue while sending your request. Please try again later.",
+      });
     }
   };
 
@@ -69,7 +82,6 @@ const Touch = () => {
   return (
     <section className="bg-gradient-to-b from-invest-white via-gray-50 to-invest-white text-black py-24 px-6 md:px-20 overflow-hidden">
       <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-start">
-        {/* Left Text */}
         <motion.div
           className="flex flex-col justify-center h-full space-y-4"
           initial="hidden"
@@ -80,21 +92,23 @@ const Touch = () => {
             className="text-4xl md:text-5xl font-extrabold mb-4 bg-gradient-to-r from-invest-orange to-invest-black bg-clip-text text-transparent"
             variants={fadeInUp}
           >
-            Get in Touch
+            Let&apos;s discuss your next project
           </motion.h2>
           <motion.p
             className="text-base text-invest-black"
             variants={fadeInUp}
             custom={0.2}
           >
-            Want to learn more about how{" "}
-            <span className="font-semibold">Braymont Asset Group</span> can help
-            you achieve your financial goals? Reach out via our website or call
-            us directly. We look forward to working with you!
+            Braymont Asset Group helps individuals and organizations make
+            confident investment decisions. Share your objectives and we&apos;ll
+            respond with a tailored proposal.
+          </motion.p>
+          <motion.p className="text-sm text-gray-600" variants={fadeInUp} custom={0.3}>
+            Tip: set <code>VITE_API_BASE_URL</code> in your frontend environment
+            for production deployments.
           </motion.p>
         </motion.div>
 
-        {/* Right Form */}
         <motion.form
           onSubmit={handleSubmit}
           className="bg-white p-8 rounded-xl shadow-xl space-y-4"
@@ -117,7 +131,7 @@ const Touch = () => {
             <motion.input
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder="Business email"
               value={formData.email}
               onChange={handleChange}
               className="p-3 rounded-md border border-gray-300 bg-gray-50 text-black focus:outline-none focus:ring-2 focus:ring-invest-orange focus:border-transparent transition"
@@ -131,7 +145,7 @@ const Touch = () => {
             <motion.input
               type="text"
               name="areaSize"
-              placeholder="Area Size"
+              placeholder="Area size (optional)"
               value={formData.areaSize}
               onChange={handleChange}
               className="p-3 rounded-md border border-gray-300 bg-gray-50 text-black focus:outline-none focus:ring-2 focus:ring-invest-orange focus:border-transparent transition"
@@ -141,7 +155,7 @@ const Touch = () => {
             <motion.input
               type="text"
               name="budget"
-              placeholder="Budget"
+              placeholder="Estimated budget"
               value={formData.budget}
               onChange={handleChange}
               className="p-3 rounded-md border border-gray-300 bg-gray-50 text-black focus:outline-none focus:ring-2 focus:ring-invest-orange focus:border-transparent transition"
@@ -152,13 +166,14 @@ const Touch = () => {
 
           <motion.textarea
             name="message"
-            placeholder="Tell us about your project..."
+            placeholder="Tell us about your goals, timeline, and priorities..."
             value={formData.message}
             onChange={handleChange}
             rows={5}
             className="w-full p-3 rounded-md border border-gray-300 bg-gray-50 text-black focus:outline-none focus:ring-2 focus:ring-invest-orange focus:border-transparent transition"
             variants={fadeInUp}
             custom={0.5}
+            required
           />
 
           <motion.button
@@ -167,23 +182,22 @@ const Touch = () => {
             variants={fadeInUp}
             custom={0.6}
           >
-            Request Quote
+            Request consultation
           </motion.button>
 
-          {/* Status message */}
-          {status && (
+          {status.message && (
             <motion.p
               className={`text-sm mt-2 ${
-                status.startsWith("✅")
+                status.type === "success"
                   ? "text-green-600"
-                  : status.startsWith("❌")
-                  ? "text-red-600"
-                  : "text-gray-500"
+                  : status.type === "error"
+                    ? "text-red-600"
+                    : "text-gray-500"
               }`}
               variants={fadeInUp}
               custom={0.7}
             >
-              {status}
+              {status.message}
             </motion.p>
           )}
         </motion.form>

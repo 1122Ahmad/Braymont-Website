@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const fadeUp = (delay = 0) => ({
   hidden: { opacity: 0, y: 40 },
@@ -58,19 +59,24 @@ const Hero = () => {
           clients achieve sustainable growth and lasting success.
         </motion.p>
         
-        <motion.a
-          href="/about"
-          className="group inline-flex items-center gap-2 font-bold uppercase text-invest-white relative"
-          variants={fadeUp(0.8)}
-      >
-        <span className="relative">
-         ABOUT US
-        <span className="absolute left-0 -bottom-1 w-full h-[2px] bg-invest-white transition-all duration-300 group-hover:bg-invest-orange group-hover:w-full" />
-        </span>
-      <span className="transition-transform duration-300 group-hover:translate-x-1">
-       →
-      </span>
-    </motion.a>
+        <motion.div className="flex flex-wrap gap-4" variants={fadeUp(0.8)}>
+          <Link
+            to="/contact"
+            className="inline-flex items-center justify-center rounded-lg bg-invest-orange px-6 py-3 text-sm font-bold uppercase tracking-wide text-invest-black transition-all hover:bg-white"
+          >
+            Book a consultation
+          </Link>
+
+          <Link
+            to="/about"
+            className="group inline-flex items-center gap-2 rounded-lg border border-invest-white/70 px-6 py-3 text-sm font-bold uppercase tracking-wide text-invest-white transition-all hover:border-invest-orange hover:text-invest-orange"
+          >
+            About us
+            <span className="transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+        </motion.div>
     
       </motion.div>
 
